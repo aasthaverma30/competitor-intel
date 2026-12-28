@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor Intel dashboard</title>
+<style>
+:root{--ink:#0f172a;--ink2:#334155;--muted:#64748b;--line:#e5e7eb;--bg:#f4f6fb;--card:#fff;--acc:#4f46e5;--acc2:#eef2ff;--red:#dc2626;--amber:#b45309;--amber2:#fffbeb;--green:#047857;--green2:#ecfdf5}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--acc)}
+header{background:linear-gradient(120deg,#0f172a,#312e81);color:#fff;padding:24px 28px 0}
+.wrap{max-width:1280px;margin:0 auto}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+header h1{margin:0;font-size:28px;letter-spacing:-.02em}
+header .sub{color:#c7d2fe;margin-top:2px;font-size:15px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);padding:8px 14px;border-radius:10px;text-decoration:none;font:600 14px inherit;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.22)}
+.btn.red{background:#7f1d1d;border-color:#b91c1c}.btn.pri{background:#4f46e5;border-color:#818cf8}
+.prog{margin-top:14px}
+.bar{height:6px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:#a5b4fc;transition:width .6s}
+.stage{font-size:13.5px;color:#e0e7ff;margin-top:6px}
+.tabs{display:flex;gap:2px;margin-top:16px;overflow-x:auto}
+.tabs button{background:none;border:0;color:#c7d2fe;padding:12px 16px;font:600 15px inherit;cursor:pointer;border-radius:10px 10px 0 0;white-space:nowrap}
+.tabs button:hover{color:#fff}
+.tabs button.on{background:var(--bg);color:var(--ink)}
+main{padding:24px 28px 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:20px}
+h2{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 18px}
+h3{font-size:17px;margin:0 0 10px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi b{font-size:30px;display:block;line-height:1.1}
+.kpi span{color:var(--muted);font-size:14px}
+.short{display:grid;grid-template-columns:3fr 2fr;gap:24px}
+.short ul{margin:0;padding-left:20px}.short li{margin:6px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.ccard .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ccard h3{margin:0;font-size:19px}
+.ccard .one{color:var(--ink2);font-size:15px}
+.row{display:grid;grid-template-columns:118px 1fr;gap:10px;font-size:15px;padding-top:8px;border-top:1px dashed var(--line)}
+.row .k{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.02em;padding-top:2px}
+.ccard .go{margin-top:auto;align-self:flex-start;background:var(--acc2);color:#3730a3;border:0;border-radius:9px;padding:8px 14px;font:600 14px inherit;cursor:pointer}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em;background:#f1f5f9;color:#334155;white-space:nowrap}
+.b-red{background:#fee2e2;color:#991b1b}.b-amber{background:#fef3c7;color:#92400e}.b-green{background:#d1fae5;color:#065f46}.b-blue{background:var(--acc2);color:#3730a3}
+.offers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.offer{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.offer .price{font-size:22px;font-weight:700;line-height:1.2}
+.offer .bill{color:var(--muted);font-size:14px}
+.chip{display:inline-block;font-size:13px;padding:3px 10px;border-radius:8px;margin:2px 4px 2px 0}
+.c-trial{background:var(--green2);color:var(--green)}.c-promo{background:var(--amber2);color:var(--amber)}.c-guar{background:var(--acc2);color:#3730a3}
+.osum{background:var(--acc2);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:15.5px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:600 14px inherit;cursor:pointer;color:var(--ink2)}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.ad{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ad .img{background:#f1f5f9;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.ad .img a{display:block;width:100%;height:100%}
+.ad .img img{width:100%;height:100%;object-fit:contain;background:#fff}
+.ad .img .ph{padding:22px;text-align:center;color:#475569;font-weight:600;font-size:17px;line-height:1.35}
+.ad .img .ph small{display:block;font-weight:400;font-size:12.5px;color:var(--muted);margin-top:8px}
+.ad .img .play{position:absolute;right:10px;bottom:10px;background:rgba(15,23,42,.8);color:#fff;border-radius:8px;padding:3px 9px;font-size:12.5px}
+.ad .txt{padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.ad .who{font-weight:700;font-size:14px}
+.ad .hl{font-weight:700;font-size:16px}
+.ad .meta{font-size:13px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+.cmp{border-bottom:1px solid var(--line);padding:12px 0}
+.cmp:last-child{border:0}
+.cmp .t{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15.5px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.d-high{background:var(--red)}.d-medium{background:#f59e0b}.d-low{background:#10b981}
+blockquote{margin:8px 0 0;padding:8px 12px;border-left:3px solid #a5b4fc;background:#f8fafc;border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink2)}
+blockquote .src{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+details.more summary{cursor:pointer;color:var(--acc);font-size:14px;margin-top:6px}
+.prob{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.prob:last-child{border:0}
+.prob .n{width:40px;height:40px;border-radius:12px;background:var(--acc2);color:#3730a3;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+.prob h3{margin:0 0 4px}
+.opp{display:flex;gap:10px;margin-top:8px;background:var(--green2);border-radius:10px;padding:8px 12px;font-size:14.5px;color:#064e3b}
+.check{padding:0;margin:0}
+.check li{list-style:none;margin:8px 0;padding-left:30px;position:relative}
+.check li:before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border:2px solid var(--acc);border-radius:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.box h4{margin:0 0 6px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:#f8fafc}
+.scroll{overflow-x:auto}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.ctabs{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0 14px;border-bottom:1px solid var(--line)}
+.ctabs button{border:0;background:none;padding:9px 12px;font:600 14.5px inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.ctabs button.on{color:var(--acc);border-color:var(--acc)}
+.log{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.5 Consolas,monospace;background:#0f172a;color:#cbd5e1;border-radius:10px;padding:12px;max-height:420px;overflow:auto}
+.log .s{color:#a5b4fc}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-bottom:12px}
+.step{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;display:flex;justify-content:space-between;gap:8px;background:#fff}
+.st-running{border-color:#a5b4fc;background:#eef2ff}.st-done{background:#f0fdf4}.st-failed{background:#fef2f2}
+.empty{color:var(--muted);font-style:italic}
+.note{font-size:13.5px;color:var(--muted);background:#f8fafc;border-radius:8px;padding:8px 12px;margin-top:12px}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.jump button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:600 14px inherit;cursor:pointer}
+.jump button.on{border-color:var(--acc);background:var(--acc2);color:#3730a3}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.short,.grid2,.grid3{grid-template-columns:1fr}}
+@media print{.btns,.tabs,.prog{display:none}.panel,.ccard,.ad{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1 id="title">Competitor dashboard</h1><div class="sub" id="sub"></div></div>
+    <div class="btns" id="btns"></div>
+  </div>
+  <div class="prog" id="progWrap"><div class="bar"><i id="bar" style="width:3%"></i></div><div class="stage" id="stage"></div></div>
+  <div class="tabs" id="tabs"></div>
+</div></header>
+<main><div class="wrap" id="main"></div></main>
+<script>
+const EMBED = /*__EMBED__*/null;
+const RUN_ID = EMBED ? EMBED.id : location.pathname.split('/').pop();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url = u => { const s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s : (s && /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(s) ? 'https://' + s : ''); };
+const link = (u, text) => { const h = url(u); return h ? `<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(text || h.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').slice(0, 50))}</a>` : esc(text || ''); };
+const list = a => a && a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<div class="empty">None found.</div>';
+const quote = q => q && q.text ? `<blockquote>“${esc(q.text)}”<span class="src">${esc(q.platform || '')}${q.date ? ' · ' + esc(q.date) : ''} · ${link(q.url, 'source')}</span></blockquote>` : '';
+const LEVEL = { high: 'b-red', heavy: 'b-red', poor: 'b-red', many: 'b-red', 'very common': 'b-red', weak: 'b-red',
+  medium: 'b-amber', moderate: 'b-amber', mixed: 'b-amber', several: 'b-amber', common: 'b-amber',
+  low: 'b-green', light: 'b-green', good: 'b-green', few: 'b-green', occasional: 'b-green', strong: 'b-green' };
+const badge = (v, prefix = '') => v ? `<span class="badge ${LEVEL[String(v).toLowerCase()] || ''}">${esc(prefix + v)}</span>` : '';
+const ORDER = { high: 0, medium: 1, low: 2 }, FREQ = { 'very common': 0, common: 1, occasional: 2 };
+const sentences = t => String(t || '').match(/[^.!?]+[.!?]+(\s|$)/g)?.map(s => s.trim()) || (t ? [t] : []);
+function num(v) {
+  const m = String(v || '').replace(/,/g, '').match(/([\d.]+)\s*([kKmM])?/);
+  if (!m) return 0;
+  return parseFloat(m[1]) * (m[2] ? (/k/i.test(m[2]) ? 1e3 : 1e6) : 1);
+}
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(Math.round(n));
+const imgSrc = a => a.image_local ? (a.image_local.startsWith('data:') ? a.image_local : `/r/${RUN_ID}/${a.image_local}`) : (url(a.image_url) || '');
+const adl = c => c.adlib || (c.presence && c.presence.ads ? c.presence : null);
+const allAds = d => (d.competitors || []).flatMap(c => ((adl(c) || {}).ads || []).map(a => ({ ...a, comp: c.name })));
+const cmpRow = (d, name) => ((d.strategy || {}).comparison || []).find(r => (r.name || '').toLowerCase() === (name || '').toLowerCase()) || {};
+
+let view = EMBED ? 'dash' : null, adFilter = 'all', compPick = null, compTab = {}, last = '';
+const TABS = [['dash', 'Dashboard'], ['offers', 'Offers & pricing'], ['ads', 'Ads gallery'], ['complaints', 'Complaints'], ['niche', 'Niche problems'], ['todo', 'What to do'], ['details', 'Full details'], ['sources', 'Sources'], ['progress', 'Progress log']];
+
+function vDash(d) {
+  const comps = d.competitors || [], ads = allAds(d);
+  const complaints = comps.reduce((n, c) => n + ((c.reputation || {}).complaints || []).length, 0);
+  const s = d.strategy || {};
+  const kpi = (n, l) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`;
+  const cards = comps.map(c => {
+    const p = c.presence || {}, r = c.reputation || {}, m = cmpRow(d, c.name);
+    const prof = p.social_profiles || [];
+    const total = prof.reduce((n, x) => n + num(x.followers), 0);
+    const big = prof.slice().sort((a, b) => num(b.followers) - num(a.followers))[0];
+    const rating = (r.ratings || []).find(x => x.rating);
+    const worst = (r.complaints || []).slice().sort((a, b) => (ORDER[a.severity] ?? 3) - (ORDER[b.severity] ?? 3))[0];
+    const praise = (r.praise || [])[0];
+    const A = adl(c), nAds = ((A || {}).ads || []).length, sum = (A || {}).ad_summary;
+    const wait = '<span class="empty">researching…</span>';
+    return `<div class="ccard">
+      <div class="head"><div><h3>${esc(c.name)}</h3><div class="small">${link(c.website)}</div></div>${badge(m.threat, 'threat: ')}</div>
+      <div class="one">${esc(m.one_liner || p.tagline || c.why || '')}</div>
+      <div class="row"><div class="k">Offer</div><div>${c.presence ? esc(m.main_offer || p.offer_summary || p.pricing || (p.key_offers || [])[0] || '—') : wait}</div></div>
+      <div class="row"><div class="k">Ads</div><div>${A ? (sum?.running_ads || nAds ? `<b>Running ads</b> · ${nAds} found${(sum?.platforms || []).length ? '<div class="small muted">' + esc(sum.platforms.join(', ')) + '</div>' : ''}` : 'No ads found') : wait}</div></div>
+      <div class="row"><div class="k">Followers</div><div>${c.presence ? (total ? `<b>${fmt(total)}</b> total${big ? ` · most on ${esc(big.platform)} (${esc(big.followers)})` : ''}` : '—') : wait}</div></div>
+      <div class="row"><div class="k">Rating</div><div>${c.reputation ? (rating ? `<b>${esc(rating.rating)}</b> on ${esc(rating.site)}${rating.review_count ? ` (${esc(rating.review_count)} reviews)` : ''}` : '—') : wait}</div></div>
+      <div class="row"><div class="k">Top complaint</div><div>${c.reputation ? (worst ? `<b>${esc(worst.theme)}</b>` : 'None found') : wait}</div></div>
+      <div class="row"><div class="k">Known for</div><div>${c.reputation ? esc(praise ? praise.theme : '—') : wait}</div></div>
+      <button class="go" onclick="openComp('${esc(c.id)}')">See full details →</button></div>`;
+  }).join('');
+  const withImg = ads.filter(imgSrc);
+  return `<div class="kpis">${kpi(comps.length, 'competitors researched')}${kpi(ads.length, `ads found${withImg.length ? ` · ${withImg.length} with images` : ''}`)}${kpi(complaints, 'complaint themes')}${kpi(((d.niche || {}).pain_points || []).length, 'problems in the niche')}${kpi(comps.reduce((n, c) => n + ((c.presence || {}).offers || []).length, 0), 'offers & plans mapped')}</div>
+    <div class="panel short"><div><h2>In short</h2>${s.executive_summary ? `<ul>${sentences(s.executive_summary).slice(0, 6).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="empty">The summary is written once all research is in.</p>'}</div>
+      <div><h3>Do this week</h3>${(s.quick_wins || []).length ? `<ul class="check">${s.quick_wins.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="empty">Coming when research finishes.</p>'}</div></div>
+    <h2 style="margin:6px 0 4px">Your competitors at a glance</h2><p class="lead">One card per competitor. Click a card for everything we found.</p>
+    <div class="cards">${cards || '<div class="empty">Finding competitors…</div>'}</div>
+    ${withImg.length ? `<div class="panel" style="margin-top:20px"><h2>A look at their ads</h2><p class="lead">${withImg.length} ad creatives captured. <a href="#" onclick="setView('ads');return false">Open the full ads gallery →</a></p><div class="gallery">${withImg.slice(0, 4).map(adCard).join('')}</div></div>` : ''}`;
+}
+
+function vOffers(d) {
+  const blocks = (d.competitors || []).map(c => {
+    const p = c.presence;
+    if (!p) return `<div class="panel"><h2>${esc(c.name)}</h2><p class="empty">Still researching…</p></div>`;
+    const offers = p.offers || [];
+    const cards = offers.length ? offers.map(o => `<div class="offer">
+        <div class="small muted" style="font-weight:600">${esc(o.name)}</div>
+        <div class="price">${esc(o.price || 'Price not public')}</div>
+        ${o.billing ? `<div class="bill">${esc(o.billing)}</div>` : ''}
+        <div>${esc(o.whats_included)}</div>
+        <div>${o.free_trial ? `<span class="chip c-trial">✓ ${esc(o.free_trial)}</span>` : ''}${o.promotion ? `<span class="chip c-promo">★ ${esc(o.promotion)}</span>` : ''}${o.guarantee ? `<span class="chip c-guar">🛡 ${esc(o.guarantee)}</span>` : ''}</div>
+        ${o.best_for ? `<div class="small muted">Best for: ${esc(o.best_for)}</div>` : ''}
+        ${o.source_url ? `<div class="small">${link(o.source_url, 'source')}</div>` : ''}</div>`).join('')
+      : `${p.pricing ? `<p><b>Pricing:</b> ${esc(p.pricing)}</p>` : ''}${list(p.key_offers)}`;
+    const adOffers = [...new Set(((adl(c) || {}).ads || []).map(a => a.offer).filter(Boolean))];
+    return `<div class="panel"><h2>${esc(c.name)}</h2><p class="lead">${link(c.website)}</p>
+      ${p.offer_summary ? `<div class="osum">${esc(p.offer_summary)}</div>` : ''}
+      <div class="offers">${cards}</div>
+      ${adOffers.length ? `<h3 style="margin-top:16px">Offers they push in their ads</h3>${list(adOffers)}` : ''}</div>`;
+  }).join('');
+  return `<h2>Offers & pricing</h2><p class="lead">What each competitor sells, for how much, and the deal they use to hook buyers.</p>${blocks}`;
+}
+
+function adCard(a) {
+  const src = imgSrc(a), video = /video/i.test(a.format || '');
+  const ph = `<div class="ph">${esc(a.headline || (a.body || '').slice(0, 90) || a.hook_angle || 'Ad')}<small>No image captured for this ad${a.source_url ? ' — use “see ad”' : ''}</small></div>`;
+  const data = src.startsWith('data:');
+  const img = src ? `<a href="${data ? '#' : esc(src)}" ${data ? 'onclick="return false"' : 'target="_blank" rel="noopener noreferrer"'}><img loading="lazy" src="${esc(src)}" alt="${esc(a.headline || 'ad creative')}" onerror="var b=this.closest('.img');b.innerHTML=b.dataset.ph"></a>` : ph;
+  return `<div class="ad"><div class="img" data-ph="${esc(ph)}">${img}${video ? '<span class="play">▶ video</span>' : ''}</div>
+    <div class="txt"><div class="who">${esc(a.comp || '')}</div>
+      <div><span class="badge b-blue">${esc((a.platform || '').split('(')[0].trim())}</span> <span class="badge">${esc((a.format || '').split('(')[0].trim())}</span></div>
+      ${a.headline ? `<div class="hl">${esc(a.headline)}</div>` : ''}
+      ${a.body ? `<div>${esc(a.body.length > 220 ? a.body.slice(0, 220) + '…' : a.body)}</div>` : ''}
+      <div><b>Hook:</b> ${esc(a.hook_angle)}</div>
+      ${a.offer ? `<div><b>Offer:</b> ${esc(a.offer)}</div>` : ''}
+      <div class="meta">${[a.cta && 'CTA: ' + esc(a.cta), a.started && 'Since ' + esc(a.started), a.status && esc(a.status)].filter(Boolean).join(' · ')}</div>
+      <div class="meta">${link(a.landing_url, 'landing page')}${a.source_url ? ' · ' + link(a.source_url, 'see ad') : ''}${a.video_url ? ' · ' + link(a.video_url, 'watch video') : ''}</div></div></div>`;
+}
+
+function vAds(d) {
+  const ads = allAds(d);
+  const comps = [...new Set(ads.map(a => a.comp))];
+  const shown = ads.filter(a => adFilter === 'all' || a.comp === adFilter || (adFilter === 'img' && imgSrc(a)));
+  shown.sort((a, b) => (imgSrc(b) ? 1 : 0) - (imgSrc(a) ? 1 : 0));
+  const btn = (k, l) => `<button class="${adFilter === k ? 'on' : ''}" data-k="${esc(k)}" onclick="setAdFilter(this.dataset.k)">${esc(l)}</button>`;
+  return `<h2>Ads gallery</h2><p class="lead">Every ad the agent found, with the creative image where one could be captured. Click an image to open it full size.</p>
+    <div class="filters">${btn('all', `All (${ads.length})`)}${btn('img', 'With images')}${comps.map(c => btn(c, c)).join('')}</div>
+    ${shown.length ? `<div class="gallery">${shown.map(adCard).join('')}</div>` : '<div class="panel empty">No ads found yet.</div>'}
+    ${(d.competitors || []).filter(c => adl(c) && !(adl(c).ads || []).length).map(c => `<div class="note"><b>${esc(c.name)}:</b> no ads found. ${esc(adl(c).ad_summary?.notes || '')}</div>`).join('')}`;
+}
+
+function vComplaints(d) {
+  const cols = (d.competitors || []).map(c => {
+    const r = c.reputation;
+    if (!r) return `<div class="panel"><h2>${esc(c.name)}</h2><p class="empty">Still researching…</p></div>`;
+    const items = (r.complaints || []).slice().sort((a, b) => (ORDER[a.severity] ?? 3) - (ORDER[b.severity] ?? 3));
+    const freq = f => f === 'many' ? 'a lot' : f === 'several' ? 'several times' : 'a few times';
+    return `<div class="panel"><h2>${esc(c.name)}</h2><p class="lead">${esc(sentences(r.sentiment_summary)[0] || '')}</p>
+      ${items.length ? items.map(t => `<div class="cmp"><div class="t"><span class="dot d-${esc(t.severity)}"></span>${esc(t.theme)}</div>
+        <div class="small muted">${esc(t.severity)} impact · mentioned ${freq(t.frequency)}</div>
+        ${quote((t.quotes || [])[0])}
+        <details class="more"><summary>More</summary><p class="small">${esc(t.detail)}</p>${(t.quotes || []).slice(1).map(quote).join('')}</details></div>`).join('') : '<p class="empty">No complaints found.</p>'}
+      ${(r.switching_reasons || []).length ? `<h3 style="margin-top:14px">Why people leave them</h3>${list(r.switching_reasons)}` : ''}</div>`;
+  }).join('');
+  return `<h2>What customers complain about</h2><p class="lead">Red = serious, amber = moderate, green = minor. Each point has a real customer quote and a link to it.</p><div class="cols">${cols}</div>`;
+}
+
+function vNiche(d) {
+  const n = d.niche;
+  if (!n) return `<h2>Problems people face in this niche</h2><div class="panel empty">The agent is reading Reddit, Quora and Facebook groups…</div>`;
+  const pts = (n.pain_points || []).slice().sort((a, b) => (FREQ[a.frequency] ?? 3) - (FREQ[b.frequency] ?? 3));
+  return `<h2>Problems people face in this niche</h2><p class="lead">Day-to-day struggles from Reddit, Quora, Facebook groups and forums, most common first.</p>
+    <div class="panel">${pts.map((p, i) => `<div class="prob"><div class="n">${i + 1}</div><div>
+      <h3>${esc(p.problem)} ${badge(p.frequency)}</h3>
+      <div>${esc(p.detail)}</div><div class="small muted" style="margin-top:4px">Who: ${esc(p.who)} · Seen on: ${esc((p.platforms || []).join(', '))}</div>
+      ${quote((p.quotes || [])[0])}${(p.quotes || []).length > 1 ? `<details class="more"><summary>More quotes</summary>${p.quotes.slice(1).map(quote).join('')}</details>` : ''}
+      <div class="opp"><b>Your opportunity:</b><span>${esc(p.opportunity)}</span></div></div></div>`).join('')}</div>
+    <div class="grid3">
+      <div class="box"><h4>Questions people keep asking</h4>${list(n.questions_people_ask)}</div>
+      <div class="box"><h4>What they want</h4>${list(n.desired_outcomes)}</div>
+      <div class="box"><h4>Words they use (use these in ads)</h4>${list(n.language_people_use)}</div>
+    </div>
+    ${(n.communities || []).length ? `<div class="panel" style="margin-top:16px"><h3>Where they hang out</h3><table><tr><th>Platform</th><th>Community</th><th>Size</th></tr>${n.communities.map(c => `<tr><td>${esc(c.platform)}</td><td>${link(c.url, c.name)}</td><td>${esc(c.size || '—')}</td></tr>`).join('')}</table></div>` : ''}`;
+}
+
+function vTodo(d) {
+  const s = d.strategy;
+  if (!s) return `<h2>What to do</h2><div class="panel empty">Written once all research is in.</div>`;
+  return `<h2>What to do</h2><p class="lead">The plan, based only on what the research found.</p>
+    <div class="grid2"><div class="panel"><h3>Do this week</h3><ul class="check">${(s.quick_wins || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div class="panel"><h3>How to position yourself</h3><p style="margin:0">${esc(s.positioning_recommendation)}</p></div></div>
+    <div class="panel"><h3>Biggest opportunities</h3><div class="grid2">${(s.opportunities || []).slice().sort((a, b) => (ORDER[a.impact] ?? 3) - (ORDER[b.impact] ?? 3)).map(o => `<div class="box"><h4>${esc(o.title)} ${badge(o.impact, 'impact: ')}</h4><div class="small"><b>Why:</b> ${esc(o.why)}</div><div class="small" style="margin-top:6px"><b>How:</b> ${esc(o.how)}</div></div>`).join('')}</div></div>
+    <div class="panel"><h3>Ad ideas to test</h3><div class="scroll"><table><tr><th>Angle</th><th>Hook (ready to use)</th><th>Why it should work</th></tr>${(s.ad_angles || []).map(a => `<tr><td><b>${esc(a.angle)}</b></td><td>${esc(a.hook)}</td><td class="muted">${esc(a.based_on)}</td></tr>`).join('')}</table></div></div>
+    <div class="panel"><h3>Content ideas</h3><div class="scroll"><table><tr><th>Idea</th><th>Format</th><th>Problem it answers</th></tr>${(s.content_ideas || []).map(a => `<tr><td><b>${esc(a.title)}</b></td><td>${esc(a.format)}</td><td class="muted">${esc(a.pain_point)}</td></tr>`).join('')}</table></div></div>
+    <div class="panel"><h3>The market in one paragraph</h3><p style="margin:0">${esc(s.market_snapshot)}</p></div>`;
+}
+
+const note = t => t ? `<div class="note"><b>What the agent could not reach:</b> ${esc(t)}</div>` : '';
+function vDetails(d) {
+  const comps = d.competitors || [];
+  if (!comps.length) return '<div class="panel empty">Finding competitors…</div>';
+  const c = comps.find(x => x.id === compPick) || comps[0];
+  const p = c.presence, r = c.reputation, m = cmpRow(d, c.name);
+  const tab = compTab[c.id] || 'social';
+  const wait = '<div class="empty">Still researching…</div>';
+  let body = '';
+  if (tab === 'social') body = p ? ((p.social_profiles || []).length ? `<div class="scroll"><table><tr><th>Platform</th><th>Profile</th><th>Followers</th><th>Posting</th><th>Last post</th><th>What they post</th></tr>${p.social_profiles.map(s => `<tr><td><b>${esc(s.platform)}</b></td><td>${link(s.url, s.handle || null)}</td><td>${esc(s.followers || '—')}</td><td>${esc(s.posting_frequency || '—')}</td><td>${esc(s.last_post || '—')}</td><td>${esc((s.content_themes || []).join(', '))}<div class="small muted">${esc(s.engagement_notes || '')}</div></td></tr>`).join('')}</table></div>` : '<div class="empty">No official profiles found.</div>') + note(p.coverage_notes) : wait;
+  else if (tab === 'ads') { const A = adl(c); body = A ? ((A.ads || []).length ? `<div class="gallery">${A.ads.map(a => adCard({ ...a, comp: c.name })).join('')}</div>` : '<div class="empty">No ads found.</div>') + (A.ad_summary ? `<div class="note"><b>Ad summary:</b> ${esc(A.ad_summary.estimated_active_ads || '')} ${esc(A.ad_summary.notes || '')}</div>` : '') + note(A.coverage_notes) : wait; }
+  else if (tab === 'reviews') body = r ? `${(r.ratings || []).length ? `<table><tr><th>Site</th><th>Rating</th><th>Reviews</th></tr>${r.ratings.map(x => `<tr><td>${link(x.url, x.site)}</td><td><b>${esc(x.rating || '—')}</b></td><td>${esc(x.review_count || '—')}</td></tr>`).join('')}</table>` : '<div class="empty">No ratings found.</div>'}
+      <h3 style="margin-top:18px">What customers like</h3>${(r.praise || []).map(x => `<div style="margin:6px 0"><b>${esc(x.theme)}:</b> ${esc(x.detail)}</div>`).join('') || '<div class="empty">None found.</div>'}
+      <h3 style="margin-top:18px">Overall sentiment</h3><p>${esc(r.sentiment_summary)}</p>${note(r.coverage_notes)}` : wait;
+  else body = p ? `${p.tagline ? `<p><b>Tagline:</b> ${esc(p.tagline)}</p>` : ''}<p><b>Positioning:</b> ${esc(p.positioning)}</p>
+      <div class="grid2"><div class="box"><h4>Strengths</h4>${list(m.strengths)}</div><div class="box"><h4>Weaknesses</h4>${list(m.weaknesses)}</div></div>` : wait;
+  const tb = (k, l) => `<button class="${k === tab ? 'on' : ''}" onclick="setCompTab('${esc(c.id)}','${k}')">${esc(l)}</button>`;
+  return `<div class="jump">${comps.map(x => `<button class="${x.id === c.id ? 'on' : ''}" onclick="openComp('${esc(x.id)}')">${esc(x.name)}</button>`).join('')}</div>
+    <div class="panel"><h2>${esc(c.name)} ${badge(m.threat, 'threat: ')}</h2><p class="lead">${link(c.website)}${c.why ? ' · ' + esc(c.why) : ''}</p>
+    <div class="ctabs">${tb('social', `Social profiles (${p ? (p.social_profiles || []).length : '…'})`)}${tb('ads', `Ads (${adl(c) ? (adl(c).ads || []).length : '…'})`)}${tb('reviews', 'Ratings & praise')}${tb('position', 'Positioning')}</div>${body}</div>`;
+}
+
+function vSources(d) {
+  const rows = [];
+  (d.competitors || []).forEach(c => ['presence', 'adlib', 'reputation'].forEach(k => ((c[k] || {}).sources || []).forEach(s => rows.push([c.name, s]))));
+  ((d.niche || {}).sources || []).forEach(s => rows.push(['Niche', s]));
+  return `<h2>Sources (${rows.length})</h2><p class="lead">Every page the findings came from.</p><div class="panel scroll"><table><tr><th>About</th><th>Source</th></tr>${rows.map(([n, s]) => `<tr><td>${esc(n)}</td><td>${link(s.url, s.title || s.url)}</td></tr>`).join('')}</table></div>`;
+}
+
+function vProgress(d) {
+  const steps = Object.values(d.steps || {}).map(s => `<div class="step st-${esc(s.status)}"><span>${esc(s.label)}</span><span class="muted">${s.status === 'running' ? 'working…' : esc(s.status)}${s.tools ? ' · ' + s.tools + ' calls' : ''}</span></div>`).join('');
+  const log = (d.log || []).slice(-200).map(l => `<div><span class="s">${esc(l.t)}</span> ${l.step ? '[' + esc(l.step) + '] ' : ''}${esc(l.msg)}</div>`).join('');
+  const errs = (d.errors || []).length ? `<div class="note" style="color:#991b1b">${d.errors.map(esc).join('<br>')}</div>` : '';
+  const running = d.status === 'running' || d.status === 'queued';
+  return `<h2>Progress</h2><p class="lead">${running ? 'The agent is working. A full run takes 10–30 minutes; the other tabs fill in as each step finishes.' : 'What the agent did, step by step.'}</p>
+    <div class="steps">${steps}</div><div class="log" id="logbox">${log}</div>${errs}`;
+}
+
+function header(d) {
+  const b = d.brand || {}, p = d.params || {};
+  document.title = `Competitor Intel — ${b.name || p.brand || 'dashboard'}`;
+  document.getElementById('title').textContent = b.name ? `${b.name} — competitor dashboard` : 'Competitor dashboard';
+  document.getElementById('sub').textContent = [b.niche, p.market || b.market, `${(d.competitors || []).length} competitors`, d.created?.replace('T', ' ')].filter(Boolean).join(' · ');
+  const running = d.status === 'running' || d.status === 'queued';
+  const btns = [];
+  if (!EMBED) {
+    btns.push(`<a class="btn" href="/">All dashboards</a>`);
+    btns.push(`<a class="btn" href="/api/runs/${esc(d.id)}/export.xlsx">Excel</a>`);
+    btns.push(`<a class="btn" href="/api/runs/${esc(d.id)}/export.html">Download report</a>`);
+    if (running) btns.push(`<button class="btn red" onclick="stopRun()">Stop</button>`);
+    else if (['failed', 'cancelled', 'interrupted', 'partial'].includes(d.status)) btns.push(`<button class="btn pri" onclick="resumeRun()">Resume missing steps</button>`);
+  }
+  btns.push(`<button class="btn" onclick="window.print()">Print / PDF</button>`);
+  document.getElementById('btns').innerHTML = btns.join('');
+  const total = 2 + (d.competitors || []).length * 3 + 1;
+  const done = Math.min(total, Object.values(d.steps || {}).filter(s => s.status === 'done' || s.status === 'failed').length);
+  document.getElementById('progWrap').style.display = running ? '' : 'none';
+  document.getElementById('bar').style.width = Math.max(3, Math.round(done / total * 100)) + '%';
+  document.getElementById('stage').textContent = `${d.stage || d.status} · ${done}/${total} steps`;
+  if (!view) view = running && !d.strategy ? 'progress' : 'dash';
+  document.getElementById('tabs').innerHTML = TABS.filter(([k]) => !(EMBED && k === 'progress'))
+    .map(([k, l]) => `<button class="${k === view ? 'on' : ''}" onclick="setView('${k}')">${l}${k === 'progress' && running ? ' ●' : ''}</button>`).join('');
+}
+
+const VIEWS = { dash: vDash, offers: vOffers, ads: vAds, complaints: vComplaints, niche: vNiche, todo: vTodo, details: vDetails, sources: vSources, progress: vProgress };
+function render(d, force) {
+  const key = JSON.stringify([d.status, d.steps, (d.log || []).length, view, adFilter, compPick, compTab]);
+  if (key === last && !force) return; last = key;
+  const lb = document.getElementById('logbox');
+  const atBottom = !lb || lb.scrollTop + lb.clientHeight >= lb.scrollHeight - 20;
+  header(d);
+  document.getElementById('main').innerHTML = VIEWS[view](d);
+  const nb = document.getElementById('logbox'); if (nb && atBottom) nb.scrollTop = nb.scrollHeight;
+}
+window.setView = v => { view = v; render(window._d); window.scrollTo(0, 0); };
+window.setAdFilter = f => { adFilter = f; render(window._d); };
+window.openComp = id => { compPick = id; view = 'details'; render(window._d); window.scrollTo(0, 0); };
+window.setCompTab = (id, t) => { compTab[id] = t; render(window._d); };
+window.resumeRun = async () => { const r = await fetch(`/api/runs/${RUN_ID}/resume`, { method: 'POST' }); if (r.ok) { view = 'progress'; last = ''; setTimeout(poll, 300); } else alert((await r.json()).detail || 'Could not resume'); };
+window.stopRun = async () => { if (confirm('Stop this research? Results so far are kept.')) await fetch(`/api/runs/${RUN_ID}/stop`, { method: 'POST' }); };
+window.onbeforeprint = () => { document.getElementById('main').innerHTML = ['dash', 'offers', 'ads', 'complaints', 'niche', 'todo'].map(v => VIEWS[v](window._d)).join('<div style="break-after:page"></div>'); };
+window.onafterprint = () => render(window._d, true);
+
+// API engine (Vercel): this page drives the run. Up to 3 workers each ask the server to run one step at a
+// time; the run only advances while a dashboard tab is open.
+let drivers = 0;
+async function driver(delay) {
+  drivers++;
+  await new Promise(r => setTimeout(r, delay));
+  try {
+    for (let i = 0; i < 200; i++) {
+      const r = await fetch(`/api/runs/${RUN_ID}/next`, { method: 'POST' });
+      if (r.status === 401) { location.href = '/login'; return; }
+      const j = r.ok ? await r.json() : { idle: 'error' };
+      if (j.idle === 'finished' || j.idle === 'cancelled' || j.idle === 'missing') break;
+      if (j.idle) await new Promise(r => setTimeout(r, j.idle === 'error' ? 8000 : 4000));
+    }
+  } finally { drivers--; }
+}
+async function poll() {
+  try {
+    const r = await fetch(`/api/runs/${RUN_ID}`);
+    if (r.status === 401) { location.href = '/login'; return; }
+    const d = await r.json(); window._d = d; render(d);
+    const live = d.status === 'running' || d.status === 'queued';
+    if (live && d.engine === 'api' && drivers === 0) [0, 2500, 5000].slice(0, (d.params && d.params.parallel) || 3).forEach(driver);
+    if (live) setTimeout(poll, 3000);
+  } catch (e) { setTimeout(poll, 5000); }
+}
+if (EMBED) { window._d = EMBED; render(EMBED); } else poll();
+</script>
+</body>
+</html>

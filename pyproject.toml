@@ -1,0 +1,13 @@
+[project]
+name = "competitor-intel"
+version = "0.1.0"
+description = "AI competitor research: social profiles, ads, complaints and niche pain points, driven by headless Claude Code or the Claude API (Vercel)"
+requires-python = ">=3.11"
+dependencies = [
+  "anthropic>=2.25",
+  "fastapi>=0.110",
+  "python-multipart>=0.0.9",
+  "uvicorn>=0.29",
+  "vercel-blob>=0.6",
+  "xlsxwriter>=3.2",
+]

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor Intel</title>
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f6f7fb;--card:#fff;--acc:#4f46e5;--acc2:#eef2ff;--ok:#059669;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(120deg,#0f172a,#312e81);color:#fff;padding:42px 24px 90px}
+header .wrap{max-width:980px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:30px;letter-spacing:-.02em}
+header p{margin:0;color:#c7d2fe;max-width:680px}
+.wrap{max-width:980px;margin:0 auto}
+main{padding:0 24px 60px;margin-top:-64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(15,23,42,.06);padding:26px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.tab{border:2px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;background:#fff;text-align:left;font:inherit}
+.tab b{display:block;font-size:16px;margin-bottom:2px}
+.tab span{color:var(--muted);font-size:13.5px}
+.tab.on{border-color:var(--acc);background:var(--acc2)}
+label{display:block;font-weight:600;font-size:13.5px;margin:14px 0 6px}
+label small{font-weight:400;color:var(--muted)}
+input[type=text],textarea,select{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid #c7d2fe;border-color:var(--acc)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px;border:1px solid #cbd5e1;border-radius:10px;min-height:48px;background:#fff}
+.chips input{border:0;flex:1;min-width:180px;padding:6px;font:inherit;outline:0}
+.chip{background:var(--acc2);color:#3730a3;border-radius:999px;padding:5px 8px 5px 12px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:13.5px}
+.chip button{border:0;background:#c7d2fe;border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1;color:#3730a3}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px}
+.check input{margin-top:4px}
+.go{margin-top:22px;width:100%;padding:15px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:600 16px inherit;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.covers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 0}
+.covers div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--muted)}
+.covers b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+h2{font-size:18px;margin:34px 0 12px}
+.runs{display:grid;gap:10px}
+.run{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:inherit}
+.run:hover{border-color:var(--acc)}
+.run .meta{color:var(--muted);font-size:13px}
+.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em}
+.s-done{background:#d1fae5;color:#065f46}.s-running,.s-queued{background:#e0e7ff;color:#3730a3}
+.s-partial{background:#fef3c7;color:#92400e}
+.s-failed,.s-interrupted,.s-cancelled{background:#fee2e2;color:#991b1b}
+.err{color:var(--bad);margin-top:10px;font-weight:600}
+.health{font-size:13px;color:#c7d2fe;margin-top:10px}
+@media(max-width:700px){.row,.row3,.covers,.tabs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Competitor Intel</h1>
+  <p>An AI research agent that finds your competitors, maps their social profiles and ads, collects what customers complain about, and digs up the everyday problems people in your niche talk about on Reddit, Quora and Facebook groups.</p>
+  <div class="health" id="health">Checking the research engine…</div>
+</div></header>
+<main><div class="wrap">
+  <div class="card">
+    <div class="tabs">
+      <button class="tab on" data-mode="brand"><b>1. Start from my brand</b><span>The agent works out your niche and finds your competitors.</span></button>
+      <button class="tab" data-mode="competitors"><b>2. I'll name my competitors</b><span>Add one or more competitors; the agent researches each.</span></button>
+    </div>
+
+    <div class="row">
+      <div><label>Your brand name <small id="brandHint">(required)</small></label><input type="text" id="brand" placeholder="e.g. Acme Software"></div>
+      <div><label>Your website <small>(optional, helps accuracy)</small></label><input type="text" id="website" placeholder="acme.com"></div>
+    </div>
+
+    <div id="compBox" style="display:none">
+      <label>Competitors <small>— type a name or website and press Enter. Add as many as you like (max 12).</small></label>
+      <div class="chips" id="chips"><input id="chipIn" placeholder="e.g. Nexthink, then Enter"></div>
+    </div>
+
+    <div class="row3">
+      <div><label>Market / country</label><input type="text" id="market" placeholder="e.g. India, US, global"></div>
+      <div><label>Depth</label><select id="depth">
+        <option value="quick">Quick — 3 competitors</option>
+        <option value="standard" selected>Standard — 5 competitors</option>
+        <option value="deep">Deep — 8 competitors, more sources</option>
+      </select></div>
+      <div><label>AI model</label><select id="model">
+        <option value="sonnet" selected>Sonnet (balanced)</option>
+        <option value="opus">Opus (best, costs more)</option>
+        <option value="haiku">Haiku (fastest, cheapest)</option>
+      </select></div>
+    </div>
+    <label>Anything the agent should know? <small>(optional)</small></label>
+    <textarea id="notes" placeholder="e.g. We sell B2B IT automation to mid-size companies. Ignore consumer apps."></textarea>
+
+    <label class="check"><input type="checkbox" id="apify" checked><span><b>Use Apify scrapers</b> for ad libraries and social profiles (Meta Ad Library, Google Ads Transparency, Instagram, etc.). Runs are capped small but use your Apify credit. Off = web search, Firecrawl and agent-reach only.</span></label>
+
+    <button class="go" id="go">Start research</button>
+    <div class="err" id="err"></div>
+
+    <div class="covers">
+      <div><b>Social profiles</b>Instagram, Facebook, LinkedIn, X, YouTube, TikTok — followers, cadence, themes</div>
+      <div><b>All ads</b>Meta, Google (search/display/YouTube), LinkedIn, TikTok — hooks, offers, CTAs</div>
+      <div><b>Complaints</b>Trustpilot, G2, app stores, Reddit, Quora — themed, with quotes &amp; links</div>
+      <div><b>Niche problems</b>Day-to-day pain points from Reddit, Quora, Facebook groups, forums</div>
+    </div>
+  </div>
+
+  <h2>Your dashboards</h2><p class="meta" style="margin:-6px 0 12px;color:#64748b">Each research you run becomes a dashboard here. Click one to open it.</p>
+  <div class="runs" id="runs"><div class="meta">Loading…</div></div>
+</div></main>
+<script>
+let mode = 'brand';
+const chips = [];
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  t.classList.add('on'); mode = t.dataset.mode;
+  $('compBox').style.display = mode === 'competitors' ? '' : 'none';
+  $('brandHint').textContent = mode === 'brand' ? '(required)' : '(optional)';
+});
+function renderChips() {
+  document.querySelectorAll('#chips .chip').forEach(c => c.remove());
+  chips.forEach((c, i) => {
+    const el = document.createElement('span'); el.className = 'chip';
+    el.textContent = c;
+    const b = document.createElement('button'); b.textContent = '×'; b.title = 'Remove';
+    b.onclick = () => { chips.splice(i, 1); renderChips(); };
+    el.appendChild(b); $('chips').insertBefore(el, $('chipIn'));
+  });
+}
+function addChip(v) {
+  v.split(/[,\n]/).map(s => s.trim()).filter(Boolean).forEach(s => { if (chips.length < 12 && !chips.includes(s)) chips.push(s); });
+  renderChips();
+}
+$('chipIn').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addChip(e.target.value); e.target.value = ''; }
+  if (e.key === 'Backspace' && !e.target.value && chips.length) { chips.pop(); renderChips(); }
+});
+$('chipIn').addEventListener('paste', e => { e.preventDefault(); addChip(e.clipboardData.getData('text')); });
+$('chips').onclick = () => $('chipIn').focus();
+
+$('go').onclick = async () => {
+  $('err').textContent = '';
+  if ($('chipIn').value.trim()) { addChip($('chipIn').value); $('chipIn').value = ''; }
+  const body = { mode, brand: $('brand').value, website: $('website').value, competitors: chips,
+    market: $('market').value, depth: $('depth').value, model: $('model').value,
+    notes: $('notes').value, use_apify: $('apify').checked };
+  $('go').disabled = true; $('go').textContent = 'Starting…';
+  try {
+    const r = await fetch('/api/runs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || 'Could not start');
+    location.href = j.url;
+  } catch (e) { $('err').textContent = e.message; $('go').disabled = false; $('go').textContent = 'Start research'; }
+};
+
+fetch('/api/health').then(r => r.json()).then(h => {
+  $('health').textContent = h.ok ? (h.engine === 'api' ? `Research engine ready: Claude API${h.apify ? ' + Apify' : ' (add APIFY_TOKEN for ad-library scrapers)'}. Keep the dashboard tab open while it runs.` : `Research engine ready: Claude Code ${h.claude}`) : h.error;
+  if (!h.ok) $('health').style.color = '#fecaca';
+});
+fetch('/api/runs').then(r => r.json()).then(list => {
+  const box = $('runs'); box.innerHTML = '';
+  if (!list.length) { box.innerHTML = '<div class="meta">No research yet.</div>'; return; }
+  list.forEach(r => {
+    const a = document.createElement('a'); a.className = 'run'; a.href = '/r/' + r.id;
+    const left = document.createElement('div');
+    const t = document.createElement('b'); t.textContent = r.label || r.id;
+    const m = document.createElement('div'); m.className = 'meta';
+    m.textContent = `${r.niche || (r.mode === 'brand' ? 'Brand mode' : 'Competitor mode')} · ${r.competitors} competitors · ${r.created?.replace('T', ' ')}${r.cost_usd ? ' · $' + r.cost_usd.toFixed(2) : ''}`;
+    left.append(t, m);
+    const p = document.createElement('span'); p.className = 'pill s-' + r.status; p.textContent = r.status;
+    a.append(left, p); box.appendChild(a);
+  });
+});
+</script>
+</body>
+</html>
