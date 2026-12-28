@@ -275,6 +275,10 @@ $env:PYTHONIOENCODING="utf-8"; uv run python app.py
 
 Then open http://localhost:8790. To use a different port, set `INTEL_PORT`.
 
+**One click on Windows:** double-click **`start-competitor-intel.bat`**. It starts the app if it isn't running yet
+and opens http://localhost:8790 in your browser. Keep its black window open while you use the app, and close it to
+stop the app. Tip: right-click the file → *Send to → Desktop (create shortcut)* so it's always one click away.
+
 ## Deploy on Vercel
 
 On Vercel the app uses the **Claude API engine** (Claude Code can't run there): Claude's own web search and web
