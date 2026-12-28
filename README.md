@@ -1,18 +1,77 @@
 # Competitor Intel
 
-An AI research agent for competitor analysis. Give it **your brand** (it finds the niche and the
-competitors) or **a list of competitors**, and it researches:
+**An AI research agent that does a full competitor analysis for you.** Type in your brand, or a list of
+competitors, and it researches each one across social media, ad libraries, review sites and online communities.
+It gathers their ads with the real ad images, their offers and prices, and what customers complain about. It then
+writes a plain-English strategy you can act on, all in one dashboard.
 
-1. **Social profiles**: Instagram, Facebook, LinkedIn, X, YouTube, TikTok, with followers, posting cadence, last post, content themes and engagement
-2. **Ads of every type**: Meta Ad Library (FB/IG), Google Ads Transparency (search/display/YouTube), LinkedIn Ad Library, TikTok, with hooks, offers, CTAs and landing pages
-3. **Complaints per competitor**: Trustpilot, G2, Capterra, app stores, Reddit, Quora, Facebook, grouped into themes with severity, quotes and links, plus ratings, praise and reasons people switch
-4. **Day-to-day problems in the niche**: Reddit, Quora, Facebook groups and forums. Pain points with quotes, the questions people ask, and the words they use
-5. **Offers**: each competitor's plans, prices, free trials, promotions and guarantees
-6. **Strategy**: comparison matrix, opportunities, ad angles, content ideas, positioning and quick wins
+## What it can do
 
-Output: a **dashboard** per research (open http://localhost:8790 and click it under "Your dashboards"), with tabs:
-Dashboard (one card per competitor), Offers & pricing, Ads gallery (with the real ad images), Complaints, Niche problems,
-What to do, Full details, Sources. You can also download it as a standalone HTML file (images included) or an Excel workbook.
+### Two ways to start
+- **Brand mode**: enter your own brand (and website). The agent works out your niche, category, audience and
+  market, then finds your real direct, indirect and aspirational competitors, and explains why each one counts.
+- **Competitor mode**: type in up to 12 competitor names yourself and it researches exactly those.
+- Pick a market or country, a depth (Quick: 3 competitors, Standard: 5, Deep: 8) and the model (Sonnet, Opus or Haiku).
+
+### 1. Ad research, with the ad images
+- Searches the **Meta Ad Library** (Facebook and Instagram), **Google Ads Transparency Center** (Search, Display,
+  YouTube), the **LinkedIn Ad Library** and the **TikTok** ad library.
+- For each ad it records the platform, format (image, video, carousel, text), whether it is active, its start date,
+  headline, body copy, call to action, landing page, offer and **hook or angle**.
+- **Scrapes the ad creatives**: the actual image URLs from the ad libraries (with a screenshot fallback). On the
+  local version it **downloads every image** straight away, because Meta's image links expire.
+- An ad summary for each competitor: is it running ads, on which platforms, roughly how many, and its main angles.
+- An **Ads gallery** in the dashboard showing the ad images, filterable by competitor or "has image".
+
+### 2. Social media profiles
+- Finds each competitor's Instagram, Facebook, LinkedIn, X/Twitter, YouTube and TikTok.
+- Records followers, how often they post, their last post date, content themes, engagement and the best-performing
+  content types.
+
+### 3. Offers and pricing
+- Every plan and product: price, billing period, what's included, free trial, current promotions, guarantees,
+  and who it's best for, with the source page.
+- A plain-language summary of each competitor's main offer, so you can compare them side by side.
+
+### 4. Complaints and reputation for each competitor
+- Reads **Trustpilot, G2, Capterra, app stores, Reddit, Quora and Facebook** for what customers say.
+- Groups complaints into themes (bad support, hidden fees, bugs, and so on) with **severity, how often they come
+  up, and real short quotes with links**.
+- Collects star ratings per review site, what people praise, and **why people switch away**.
+
+### 5. Everyday problems in the niche
+- Searches **Reddit, Quora, Facebook groups and forums** for the problems people in your niche deal with every day,
+  even when no brand is mentioned.
+- Pain points with quotes and sources, the questions people keep asking, the outcomes they want, and the
+  **exact words they use**, ready for your ads and landing pages.
+
+### 6. Strategy, written for you
+- An executive summary and a market snapshot.
+- A **comparison matrix**: each competitor's main offer, positioning, strengths, weaknesses, social strength,
+  ad activity, reputation and threat level.
+- **Opportunities** (gaps the competitors leave open), **ad angles** to test, **content ideas** tied to real pain
+  points, a positioning recommendation, and a **"do this week" quick-win checklist**.
+
+### Dashboard and exports
+- A tabbed dashboard: Dashboard (KPIs plus one card per competitor), Offers & pricing, Ads gallery, Complaints,
+  Niche problems, What to do, Full details, Sources and a live Progress log.
+- **Download a standalone HTML report** (the images are built in, so it works offline and can be emailed) or an
+  **Excel workbook** with 11 sheets: Summary, Competitors, Social profiles, Offers, Ads with image links,
+  Complaints, Ratings, Niche pain points, Opportunities, Ad angles and Sources.
+- No made-up data: every quote, rating and ad links back to where it was found, and each section says what it
+  couldn't reach.
+- Stop and Resume: a stopped or failed run carries on from where it left off, without redoing finished steps.
+
+### Two engines
+| | On your PC | On Vercel |
+|---|---|---|
+| AI | Headless **Claude Code** (`claude -p`) on your Claude subscription | **Claude API** (needs an API key) |
+| Web | WebSearch/WebFetch, **Firecrawl**, **agent-reach** (Reddit, YouTube) | Claude's web search and web fetch |
+| Scrapers | Your **Apify** connector (ad libraries, social, reviews) | Apify REST with `APIFY_TOKEN` |
+| Storage | `runs/` folder | Private Vercel Blob store, behind a password |
+
+## Tech
+Python 3.11, FastAPI, uv, xlsxwriter, a vanilla-JS dashboard, the Anthropic Python SDK, and Vercel Blob.
 
 ## Run it on your computer
 
